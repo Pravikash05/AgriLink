@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tamil Nadu Farmer Scheme Finder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#eef4ff;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    
+}
+h1{
+    text-align:center;
+    color:#1e4fa1;
+
+}
+.page-title{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e4fa1;
+
+    background: linear-gradient(90deg, #eef4ff, #ffffff);
+    padding: 14px 20px;
+    border-radius: 12px;
+
+    box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    margin-bottom: 25px;
+}
+
+/* Logo image */
+.page-title img{
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 6px 16px rgba(0,0,0,0.1);
+    margin-bottom:20px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+}
+label{
+    font-size:14px;
+    color:#555;
+}
+input,select{
+    width:100%;
+    padding:10px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+button{
+    padding:12px 16px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+.btn-primary{
+    background:#1e4fa1;
+    color:white;
+}
+.btn-secondary{
+    background:#ddd;
+}
+.scheme{
+    border-left:5px solid #1e4fa1;
+    background:#f8fbff;
+    padding:12px;
+    border-radius:6px;
+    margin-bottom:10px;
+}
+.scheme h3{
+    margin:0 0 6px 0;
+}
+.note{
+    font-size:13px;
+    color:#666;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1 class="page-title">
+    <img src="Designer (1).png">
+    தமிழ்நாடு விவசாயி திட்ட தகுதி              <span></span>       Tamil Nadu Farmer Scheme Eligibility
+</h1>
+
+
+<div class="card">
+<form id="farmerForm">
+
+<div class="grid">
+
+<div>
+<label>Farmer Name</label>
+<input id="name" type="text" placeholder="e.g. Murugan">
+</div>
+
+<div>
+<label>District (Tamil Nadu)</label>
+<input id="district" type="text" placeholder="e.g. Salem">
+</div>
+
+<div>
+<label>Taluk</label>
+<input id="taluk" type="text" placeholder="e.g. Attur">
+</div>
+
+<div>
+<label>Village</label>
+<input id="village" type="text" placeholder="e.g. Puthur">
+</div>
+
+<div>
+<label>Land Area (acres)</label>
+<input id="land" type="number" step="0.01" placeholder="e.g. 1.5">
+</div>
+
+<div>
+<label>Profit Last Year (₹)</label>
+<input id="profit" type="number" placeholder="e.g. 60000">
+</div>
+
+<div style="grid-column:1/-1">
+<label>Crop Cultivated</label>
+<select id="crop">
+<option value="">-- Select Crop --</option>
+<option>Rice</option>
+<option>Pulses</option>
+<option>Millets</option>
+<option>Sugarcane</option>
+<option>Vegetables</option>
+<option>Fruits</option>
+<option>Oilseeds</option>
+</select>
+</div>
+
+</div>
+
+<br>
+<button class="btn-primary" onclick="checkEligibility()">Check Eligible Schemes</button>
+<button class="btn-secondary" type="reset">Reset</button>
+
+<!-- <p class="note">⚠ Eligibility shown is indicative. Final approval depends on Govt verification.</p> -->
+
+</form>
+</div>
+
+<div id="results"></div>
+
+</div>
+
+<script>
+function checkEligibility(){
+    event.preventDefault();
+
+    const farmer={
+        name:document.getElementById("name").value,
+        district:document.getElementById("district").value,
+        taluk:document.getElementById("taluk").value,
+        village:document.getElementById("village").value,
+        land:Number(document.getElementById("land").value),
+        profit:Number(document.getElementById("profit").value),
+        crop:document.getElementById("crop").value
+    };
+
+    const schemes=[
+        {
+            name:"PM-Kisan Samman Nidhi",
+            desc:"₹6,000 per year income support for landholding farmers.",
+            rule:f=>f.land>0
+        },
+        {
+            name:"PM Fasal Bima Yojana (Crop Insurance)",
+            desc:"Insurance for crop loss due to natural calamities.",
+            rule:f=>f.land>0 && f.crop!=""
+        },
+        {
+            name:"Soil Health Card Scheme",
+            desc:"Free soil testing and fertilizer recommendation.",
+            rule:f=>f.land>0
+        },
+        {
+            name:"Micro Irrigation Subsidy (PMKSY)",
+            desc:"Subsidy for drip and sprinkler irrigation in Tamil Nadu.",
+            rule:f=>f.land>0
+        },
+        {
+            name:"NFSM – Pulses / Millets Subsidy",
+            desc:"Seed and input subsidy for pulses and millets.",
+            rule:f=>["Pulses","Millets"].includes(f.crop)
+        },
+        {
+            name:"Agricultural Mechanisation Subsidy (TN Govt)",
+            desc:"Subsidy for farm machinery and equipment.",
+            rule:f=>f.land>=1
+        },
+        {
+            name:"Uzhavar Santhai (Farmer Market)",
+            desc:"Direct selling of produce to consumers.",
+            rule:f=>f.crop!=""
+        }
+    ];
+
+    let output="<div class='card'><h2>Eligible Schemes</h2>";
+
+    let found=false;
+    schemes.forEach(s=>{
+        if(s.rule(farmer)){
+            found=true;
+            output+=`
+            <div class="scheme">
+                <h3>${s.name}</h3>
+                <p>${s.desc}</p>
+            </div>`;
+        }
+    });
+
+    if(!found){
+        output+="<p>No schemes matched your details.</p>";
+    }
+
+    output+=`
+    <hr>
+    <p><b>Farmer:</b> ${farmer.name || "N/A"} |
+    <b>District:</b> ${farmer.district} |
+    <b>Land:</b> ${farmer.land || 0} acres |
+    <b>Crop:</b> ${farmer.crop || "N/A"}</p>
+    </div>`;
+
+    document.getElementById("results").innerHTML=output;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agriculture Chatbot</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f7f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  #chatbot {
+    width: 400px;
+    max-width: 95vw;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #header {
+    background: #2e7d32;
+    color: white;
+    padding: 16px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  #chat-window {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .message {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 20px;
+    line-height: 1.4;
+    font-size: 0.95rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .bot-message {
+    background: #a5d6a7;
+    align-self: flex-start;
+    color: #1b5e20;
+  }
+  .user-message {
+    background: #81c784;
+    align-self: flex-end;
+    color: #1b5e20;
+  }
+  #input-area {
+    display: flex;
+    border-top: 1px solid #ccc;
+    background: #e8f5e9;
+  }
+  #input-area input[type="text"] {
+    flex: 1;
+    font-size: 1rem;
+    border: none;
+    padding: 14px 16px;
+    border-radius: 0 0 0 12px;
+    outline: none;
+    background: #f1f8e9;
+  }
+  #input-area button {
+    background: #2e7d32;
+    border: none;
+    color: white;
+    padding: 14px 20px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 0 0 12px 0;
+    transition: background-color 0.3s ease;
+  }
+  #input-area button:hover {
+    background: #1b5e20;
+  }
+  #input-area input[type="text"]::placeholder {
+    color: #4caf50;
+  }
+</style>
+</head>
+<body>
+  <div id="chatbot" role="main" aria-label="Agriculture Chatbot">
+    <div id="header">Agriculture QuickBot</div>
+    <div id="chat-window" aria-live="polite" aria-atomic="false"></div>
+    <form id="input-area" onsubmit="return sendMessage();">
+      <input type="text" id="user-input" autocomplete="off" placeholder="Ask about crops, weather, pests..." aria-label="Type your message" required />
+      <button type="submit" aria-label="Send message">Send</button>
+    </form>
+  </div>
+
+<script>
+  const chatWindow = document.getElementById('chat-window');
+  const userInput = document.getElementById('user-input');
+  
+  // Predefined agriculture Q&A
+  const qaPairs = [
+  
+    {
+      questions: ['what crops grow well in summer', 'summer crops', 'crops for summer', 'best crops for summer'],
+      answer: 'Some of the best summer crops include tomatoes, cucumbers, peppers, and okra. These crops thrive in warm weather.'
+    },
+    {
+      questions: ['how to control pests', 'pest control', 'how to get rid of pests', 'pest management'],
+      answer: 'To control pests, you can use natural predators, organic pesticides like neem oil, crop rotation, and keeping your garden clean.'
+    },
+    {
+      questions: ['when to plant wheat', 'wheat planting time', 'best time for wheat'],
+      answer: 'Wheat is best planted in early autumn to allow the crop to mature during the cool growing season.'
+    },
+    {
+      questions: ['what fertilizer for tomatoes', 'tomato fertilizer', 'best fertilizer for tomatoes'],
+      answer: 'Tomatoes benefit from a balanced fertilizer rich in phosphorus and potassium to promote fruiting and growth.'
+    },
+    {
+      questions: ['how to conserve water in farming', 'water conservation', 'save water farming'],
+      answer: 'Implement drip irrigation, mulch your soil to retain moisture, and use drought-resistant crop varieties to conserve water.'
+    },
+    {
+      questions: ['weather impact on crops', 'crop weather', 'how weather affects crops'],
+      answer: 'Weather affects crops by influencing growth rate, disease susceptibility, and yield. Adequate rainfall and temperature are crucial.'
+    },
+    {
+      questions: ['organic farming', 'what is organic farming', 'organic agriculture'],
+      answer: 'Organic farming avoids synthetic chemicals and emphasizes soil health, biodiversity, and sustainable practices.'
+    },
+    { questions: ['what is organic farming'], answer: 'Organic farming is a method that avoids the use of synthetic fertilizers and pesticides, focusing on natural processes and biodiversity.' },
+  { questions: ['best fertilizer for rice'], answer: 'Use NPK 20-20-0 at transplanting, followed by urea top dressing after 25 days.' },
+  { questions: ['how to control blast in rice'], answer: 'Use resistant varieties, apply fungicides like tricyclazole, and avoid excess nitrogen.' },
+  { questions: ['drip irrigation benefits'], answer: 'Drip irrigation saves water, improves yields, and minimizes weed growth.' },
+  { questions: ['how to increase soil fertility'], answer: 'Use green manure, compost, crop rotation, and avoid overuse of chemicals.' },
+  { questions: ['how to protect crops from pests'], answer: 'Use IPM techniques, pheromone traps, neem oil sprays, and regular monitoring.' },
+  { questions: ['when to plant wheat'], answer: 'Plant wheat in late October to early November for best yield.' },
+  { questions: ['common diseases in wheat'], answer: 'Rust, smut, and leaf blight are common diseases affecting wheat crops.' },
+  { questions: ['best crops for summer'], answer: 'Tomato, chili, okra, maize, and cucumber are good summer crops.' },
+  { questions: ['best crops for monsoon'], answer: 'Rice, maize, pulses, and cotton thrive well in the monsoon season.' },
+  { questions: ['r'], answer: 'Precision farming uses GPS, sensors, and data analytics to optimize agricultural practices.' },
+  { questions: ['government schemes for farmers'], answer: 'PM Kisan, Fasal Bima Yojana, and KCC are popular farmer schemes in India.' },
+  { questions: ['how to prevent fruit rot in mango'], answer: 'Use copper fungicides, avoid injuries, and maintain orchard hygiene.' },
+  { questions: ['what is vermicomposting'], answer: 'Vermicomposting uses earthworms to turn organic waste into nutrient-rich compost.' },
+  { questions: ['best fertilizer for cotton'], answer: 'Use NPK 12-32-16 and urea top dressing after 30-40 days.' },
+  { questions: ['storage methods for grains'], answer: 'Store grains in airtight, moisture-free containers and use neem leaves to repel pests.' },
+  { questions: ['how to conserve water in farming'], answer: 'Use drip irrigation, mulching, and drought-tolerant crops.' },
+  { questions: ['what is integrated pest management'], answer: 'IPM combines biological, cultural, mechanical, and chemical methods to manage pests effectively and sustainably.' },
+  { questions: ['how weather affects crops'], answer: 'Weather affects crop yield, disease occurrence, and growth stages.' },
+  { questions: ['climate change impact on farming'], answer: 'Climate change causes unpredictable weather, droughts, and affects crop productivity.' },
+  { questions: ['difference between organic and chemical fertilizers'], answer: 'Organic fertilizers improve soil health slowly, while chemical fertilizers give quick results but may harm soil if overused.' },
+  { questions: ['best fertilizer for tomato'], answer: 'Tomatoes need phosphorus-rich fertilizer like NPK 5-10-10 during flowering.' },
+  { questions: ['how to treat bacterial blight in rice'], answer: 'Use resistant varieties and apply copper-based bactericides.' },
+  { questions: ['methods to control aphids'], answer: 'Spray neem oil or use insecticidal soap to control aphids on crops.' },
+  { questions: ['what is mulching'], answer: 'Mulching covers soil with organic or synthetic material to retain moisture and suppress weeds.' },
+  { questions: ['best soil for maize'], answer: 'Maize grows best in well-drained, loamy soils rich in organic matter.' },
+  { questions: ['pest control in groundnut'], answer: 'Use neem oil sprays and crop rotation to manage pests like leaf miners and aphids.' },
+  { questions: ['harvesting techniques for wheat'], answer: 'Harvest wheat when grains are hard and moisture is around 14%, using sickle or combine harvester.' },
+  { questions: ['seed treatment for soybean'], answer: 'Treat seeds with rhizobium culture and fungicides like carbendazim.' },
+  { questions: ['best irrigation for sugarcane'], answer: 'Use furrow or drip irrigation for sugarcane to save water and boost yields.' },
+  { questions: ['fungicide for powdery mildew'], answer: 'Use sulfur-based fungicides or systemic fungicides like hexaconazole.' },
+  { questions: ['common pests in cotton'], answer: 'Bollworms, aphids, and whiteflies are major pests of cotton.' },
+  { questions: ['how to manage stem borer in paddy'], answer: 'Use light traps, pheromone traps, and insecticides like chlorpyrifos.' },
+  { questions: ['importance of crop rotation'], answer: 'Crop rotation helps break pest and disease cycles, improving soil fertility.' },
+  { questions: ['best season to plant potato'], answer: 'Potato is best planted in October-November in plains.' },
+  { questions: ['safe storage of pulses'], answer: 'Use hermetic bags and neem leaves to prevent insect damage in stored pulses.' },
+  { questions: ['marketing tips for farmers'], answer: 'Use eNAM, farmers markets, and direct selling to consumers to get better prices.' },
+  { questions: ['what is green manure'], answer: 'Green manure crops are grown and plowed back into soil to improve fertility.' },
+  { questions: ['disease management in grapes'], answer: 'Use proper pruning, apply fungicides, and maintain orchard hygiene.' },
+  { questions: ['how to prevent rust in wheat'], answer: 'Use resistant varieties and apply fungicides like propiconazole at early stages.' },
+  { questions: ['drip irrigation for banana'], answer: 'Drip irrigation is highly efficient for banana, saving water and improving yield.' },
+  { questions: ['best time to plant chili'], answer: 'Chili is best planted in the summer or early monsoon depending on region.' },
+  { questions: ['fertilizer for apple trees'], answer: 'Use well-rotted manure and NPK 15-15-15 during flowering and fruiting.' },
+  { questions: ['importance of soil testing'], answer: 'Soil testing helps understand nutrient deficiencies and plan proper fertilizer use.' },
+  { questions: ['how to use neem oil for pest control'], answer: 'Dilute neem oil with water and spray every 7-10 days for effective pest control.' },
+  { questions: ['how to manage smut in maize'], answer: 'Use disease-free seeds, remove infected plants, and apply fungicides if needed.' },
+  { questions: ['best crops for sandy soil'], answer: 'Groundnut, watermelon, and vegetables like carrot grow well in sandy soils.' },
+  { questions: ['benefits of biofertilizers'], answer: 'Biofertilizers improve soil health, fix nitrogen, and reduce need for chemical fertilizers.' },
+  { questions: ['methods to prevent post-harvest losses'], answer: 'Use proper harvesting methods, drying, grading, and safe storage practices.' },
+  { questions: ['irrigation methods for pulses'], answer: 'Use furrow irrigation or sprinkler irrigation for efficient water use in pulses.' },
+  { questions: ['disease control in peas'], answer: 'Control powdery mildew and rust in peas using sulfur-based fungicides and crop rotation.' },
+  { questions: ['organic control of bollworm in cotton'], answer: 'Use neem oil sprays, pheromone traps, and release Trichogramma wasps.' },
+  //organic farming
+  { questions: ['what is organic farming'], answer: 'Organic farming is an agricultural system that relies on natural inputs and avoids synthetic chemicals, focusing on sustainability and soil health.' },
+  { questions: ['benefits of organic farming'], answer: 'Organic farming improves soil health, promotes biodiversity, reduces pollution, and produces healthier food.' },
+  { questions: ['what are organic fertilizers'], answer: 'Organic fertilizers include compost, manure, green manure, bone meal, and vermicompost.' },
+  { questions: ['is organic farming profitable'], answer: 'Yes, organic farming can be profitable due to premium prices, lower input costs, and increasing demand for organic products.' },
+  { questions: ['difference between organic and conventional farming'], answer: 'Organic farming avoids synthetic inputs, while conventional farming relies on chemical fertilizers and pesticides for higher yields.' },
+  { questions: ['how to control pests in organic farming'], answer: 'Use biopesticides, neem oil, cultural methods, and biological controls like beneficial insects.' },
+  { questions: ['what is crop rotation in organic farming'], answer: 'Crop rotation helps prevent pest and disease buildup and maintains soil fertility in organic farming.' },
+  { questions: ['importance of compost in organic farming'], answer: 'Compost enriches soil with nutrients, improves structure, and enhances microbial activity.' },
+  { questions: ['examples of organic pesticides'], answer: 'Neem oil, garlic extract, chili spray, and Bacillus thuringiensis (Bt) are common organic pesticides.' },
+  { questions: ['how to enrich soil in organic farming'], answer: 'Use compost, green manure, cover crops, and crop rotation to enrich soil organically.' },
+  { questions: ['organic farming certification process'], answer: 'Farmers must follow organic standards for 2-3 years, keep records, and get inspected by certifying agencies.' },
+  { questions: ['role of earthworms in organic farming'], answer: 'Earthworms aerate the soil, decompose organic matter, and enhance nutrient cycling.' },
+  { questions: ['what is green manure'], answer: 'Green manure is a crop grown and plowed back into the soil to add organic matter and nitrogen.' },
+  { questions: ['how to make organic compost'], answer: 'Collect plant waste, animal manure, and kitchen scraps; layer them and allow decomposition for 2-3 months.' },
+  { questions: ['can organic farming feed the world'], answer: 'Organic farming can contribute to food security if integrated with sustainable practices and local knowledge.' },
+  { questions: ['does organic farming use GMOs'], answer: 'No, organic farming prohibits the use of genetically modified organisms (GMOs).' },
+  { questions: ['examples of organic farming crops'], answer: 'Vegetables, fruits, cereals, pulses, and spices can all be grown organically.' },
+  { questions: ['importance of biodiversity in organic farming'], answer: 'Biodiversity supports pest control, pollination, and resilience in organic farming systems.' },
+  { questions: ['organic methods for weed control'], answer: 'Use manual weeding, mulching, crop rotation, and intercropping for organic weed control.' },
+  { questions: ['does organic farming require more labor'], answer: 'Yes, organic farming generally requires more manual labor for activities like weeding and pest control.' },
+  { questions: ['how to start organic farming'], answer: 'Start with soil testing, switch to organic inputs, maintain records, and get certification if needed.' },
+  { questions: ['challenges in organic farming'], answer: 'Challenges include pest management, certification costs, market access, and lower initial yields.' },
+  { questions: ['how to prepare organic pest repellent'], answer: 'Mix neem oil with water and a mild soap; spray on crops weekly for pest management.' },
+  { questions: ['organic farming in India'], answer: 'India is among the top countries practicing organic farming, with Sikkim being fully organic.' },
+  { questions: ['government support for organic farming'], answer: 'Schemes like PKVY and MOVCDNER support organic farming in India.' },
+  { questions: ['what is intercropping in organic farming'], answer: 'Intercropping involves growing two or more crops together to improve yields and pest management.' },
+  { questions: ['how to use biofertilizers'], answer: 'Apply biofertilizers like Rhizobium, Azospirillum, or Azotobacter through seed treatment or soil application.' },
+  { questions: ['role of mulching in organic farming'], answer: 'Mulching conserves soil moisture, suppresses weeds, and adds organic matter.' },
+  { questions: ['organic farming methods for rice'], answer: 'Use SRI (System of Rice Intensification), organic fertilizers, and biopesticides for rice farming organically.' },
+  { questions: ['organic pest control for vegetables'], answer: 'Use neem oil, garlic-chili sprays, and encourage beneficial insects for vegetable crops.' },
+  { questions: ['organic farming vs natural farming'], answer: 'Organic farming allows some inputs like compost, while natural farming avoids all external inputs and relies fully on natural cycles.' },
+  { questions: ['how to increase yield in organic farming'], answer: 'Use improved varieties, intercropping, crop rotation, and organic nutrient management.' },
+  { questions: ['is cow dung good for organic farming'], answer: 'Yes, cow dung is an excellent source of nutrients and microbes in organic farming.' },
+  { questions: ['what is panchagavya'], answer: 'Panchagavya is an organic growth enhancer made from cow dung, cow urine, milk, curd, and ghee.' },
+  { questions: ['organic methods to improve soil pH'], answer: 'Use compost, lime, and gypsum carefully based on soil tests to adjust pH organically.' },
+  { questions: ['organic farming techniques for pulses'], answer: 'Use Rhizobium seed treatment, organic fertilizers, and manual weeding for pulses.' },
+  { questions: ['organic disease management in wheat'], answer: 'Use resistant varieties, crop rotation, and organic fungicides like copper hydroxide.' },
+  { questions: ['what is trap cropping in organic farming'], answer: 'Trap crops attract pests away from main crops, helping in pest management organically.' },
+  { questions: ['organic farming methods for cotton'], answer: 'Use Bt-free varieties, neem oil sprays, pheromone traps, and biofertilizers.' },
+  { questions: ['does organic farming save water'], answer: 'Yes, organic farming improves soil structure and water retention, reducing water needs.' },
+  { questions: ['examples of biofertilizers'], answer: 'Rhizobium, Azotobacter, Azospirillum, and phosphate-solubilizing bacteria are common biofertilizers.' },
+  { questions: ['how to market organic products'], answer: 'Use organic certification labels, participate in organic markets, and sell directly to consumers or online.' },
+  { questions: ['importance of soil microbes in organic farming'], answer: 'Soil microbes decompose organic matter, fix nitrogen, and support healthy plant growth.' },
+  { questions: ['how to manage nematodes organically'], answer: 'Use marigold as a trap crop, apply neem cake, and practice crop rotation.' },
+  { questions: ['best organic practices for fruit crops'], answer: 'Use organic manures, mulching, neem oil sprays, and maintain orchard hygiene.' },
+  { questions: ['what is natural pesticide in organic farming'], answer: 'Natural pesticides like neem oil, garlic extract, and chili-garlic sprays are used in organic farming.' },
+  { questions: ['organic farming in urban areas'], answer: 'Urban organic farming uses terraces, balconies, or community gardens to grow food organically.' },
+  { questions: ['does organic farming reduce greenhouse gases'], answer: 'Yes, organic farming reduces emissions by avoiding synthetic fertilizers and improving soil carbon.' },
+  { questions: ['organic farming certification bodies in India'], answer: 'APEDA, NPOP, and PGS-India are key certification bodies for organic farming in India.' },
+  { questions: ['is organic farming good for health'], answer: 'Yes, organic food contains fewer chemical residues and promotes better health.' }
+  ];
+  
+  
+
+  function addMessage(message, fromBot = true) {
+    const messageEl = document.createElement('div');
+    messageEl.className = 'message ' + (fromBot ? 'bot-message' : 'user-message');
+    messageEl.textContent = message;
+    chatWindow.appendChild(messageEl);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  function findAnswer(question) {
+    const q = question.toLowerCase();
+    for (const pair of qaPairs) {
+      for (const qPattern of pair.questions) {
+        if (q.includes(qPattern)) {
+          return pair.answer;
+        }
+      }
+    }
+    return "Sorry, I don't have an answer to that right now. Try asking about crops, pests, fertilizer, or weather.";
+  }
+
+  function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return false;
+
+    addMessage(text, false);
+    userInput.value = '';
+    
+    setTimeout(() => {
+      const answer = findAnswer(text);
+      addMessage(answer, true);
+    }, 700);
+
+    return false;
+  }
+
+  // Greeting message on load
+  window.onload = () => {
+    addMessage('Hello! I am Agriculture QuickBot. Ask me anything about crops, pests, weather, or farming tips.');
+  };
+</script>
+</body>
+</html>
+

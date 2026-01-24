@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AgriLink — Dashboard with Charts</title>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  :root{
+    --accent:#1f8f4a;
+    --muted:#6b7280;
+    --card-bg:#ffffff;
+    --bg:#f5f7fb;
+  }
+  body{
+    margin:0;
+    font-family:system-ui,Segoe UI,Roboto,Arial;
+    background: linear-gradient(180deg,#eef5f0,var(--bg));
+    color:#111827;
+  }
+  .container{
+    max-width:1200px;
+    margin:22px auto;
+    padding:18px;
+  }
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  h1{ margin:0; font-size:20px; }
+  .controls{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  button, input[type="text"], select{
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid #d1d5db;
+    font-size:14px;
+    background:white;
+  }
+  button.primary{ background:var(--accent); color:white; border:none; cursor:pointer;}
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:14px;
+    align-items:start;
+  }
+  .card{
+    background:var(--card-bg);
+    border-radius:12px;
+    box-shadow:0 6px 18px rgba(13,23,39,0.06);
+    padding:14px;
+  }
+  .card h3{ margin:0 0 8px 0; font-size:16px; color:#0f172a;}
+  .small{ color:var(--muted); font-size:13px; margin-bottom:6px;}
+  #map{ height:320px; border-radius:8px; border:0; }
+  .metrics{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .metric{
+    flex:1 1 140px;
+    padding:12px;
+    background:linear-gradient(180deg,#fff,#fbfffb);
+    border-radius:10px;
+    border:1px solid #eff6ee;
+  }
+  .metric strong{ display:block; font-size:18px; }
+  .notice { color:#9b1111; font-weight:600; margin-top:6px; }
+  .charts-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:12px;
+    margin-top:12px;
+  }
+  footer{ margin-top:18px; font-size:13px; color:var(--muted); }
+  @media (max-width:1100px){
+    .grid{ grid-template-columns: 1fr; }
+    .charts-grid{ grid-template-columns: 1fr; }
+    #map{ height:240px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>AgriLink — Farmer Dashboard (Charts)</h1>
+      <div class="small">District analytics: farmers, crop shares, profitability & demand</div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="btn-loc">📍 Use My Location</button>
+      <input type="text" id="manualDistrict" placeholder="Enter district or locality (e.g., perungalathur)">
+      <button id="btn-manual">Submit</button>
+      <select id="mapMode">
+        <option value="auto">Map: Leaflet (OpenStreetMap)</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- left column -->
+    <div class="card">
+      <h3>Location & Address</h3>
+      <div id="coordsText" class="small">—</div>
+      <div id="addressText" class="small">—</div>
+
+      <h3 style="margin-top:12px">Agricultural Info</h3>
+      <div class="metrics">
+        <div class="metric"><div class="small">Soil Type</div><strong id="soilText">—</strong></div>
+        <div class="metric"><div class="small">Groundwater</div><strong id="gwText">—</strong></div>
+        <div class="metric"><div class="small">Avg Rainfall</div><strong id="rainText">—</strong></div>
+      </div>
+
+      <h3>Live Weather</h3>
+      <div class="metrics">
+        <div class="metric"><div class="small">Temperature</div><strong id="tempText">—</strong></div>
+        <div class="metric"><div class="small">Humidity</div><strong id="humText">—</strong></div>
+        <div class="metric"><div class="small">Precip (1d mm)</div><strong id="precipText">—</strong></div>
+      </div>
+
+      <h3>District Analytics</h3>
+      <div class="small">Farmer count, crop shares (major/minor), profitable crops, market demand</div>
+
+      <div class="charts-grid">
+        <div class="card" style="padding:10px">
+          <h3 style="font-size:14px;margin-bottom:6px">Farmers: District vs State Average</h3>
+          <canvas id="farmersChart"></canvas>
+        </div>
+
+        <div class="card" style="padding:10px">
+          <h3 style="font-size:14px;margin-bottom:6px">Major vs Minor Crops (share)</h3>
+          <canvas id="cropShareChart"></canvas>
+        </div>
+
+        <div class="card" style="padding:10px">
+          <h3 style="font-size:14px;margin-bottom:6px">Profitable Crops (score)</h3>
+          <canvas id="profitChart"></canvas>
+        </div>
+
+        <div class="card" style="padding:10px">
+          <h3 style="font-size:14px;margin-bottom:6px">Market Demand (index)</h3>
+          <canvas id="demandChart"></canvas>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <a href="/mnt/data/report sem 6.pdf" target="_blank" class="small">Open uploaded project report</a>
+      </div>
+    </div>
+
+    <!-- right column: map -->
+    <div>
+      <div class="card">
+        <h3>Map</h3>
+        <div id="map"></div>
+        <div class="small" style="margin-top:8px">Map uses OpenStreetMap (Leaflet). Attribution preserved per OSM terms.</div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>Alerts (optional)</h3>
+        <div class="small">Set thresholds for notifications:</div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <input id="alertTemp" placeholder="Temp ≥ (°C)" style="width:120px" />
+          <input id="alertHum" placeholder="Humidity ≥ (%)" style="width:120px" />
+          <input id="alertRain" placeholder="1d Rain ≥ (mm)" style="width:120px" />
+          <button id="saveAlerts">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Note: if a locality isn't automatically matched to a district, use the manual input (district or well-known locality). The dashboard references your uploaded report at <code>/mnt/data/report sem 6.pdf</code>.</footer>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+/* ------------------ Data & helpers ------------------ */
+
+/* Tamil Nadu district dataset */
+const tnData = {
+  "ariyalur": {soil:"Red Loam, Clay", gw:"52%", rain:950},
+  "chengalpattu": {soil:"Sandy Loam", gw:"48%", rain:1100},
+  "chennai": {soil:"Red Sandy Soil", gw:"43%", rain:1200},
+  "coimbatore": {soil:"Black Cotton Soil", gw:"52%", rain:600},
+  "cuddalore": {soil:"Sandy Clay Loam", gw:"60%", rain:1250},
+  "dharmapuri": {soil:"Red Loam", gw:"41%", rain:850},
+  "dindigul": {soil:"Red Loam, Black Soil", gw:"50%", rain:950},
+  "erode": {soil:"Red Soil, Black Soil", gw:"54%", rain:700},
+  "kallakurichi": {soil:"Sandy Loam", gw:"55%", rain:1100},
+  "kancheepuram": {soil:"Clay Loam", gw:"53%", rain:1150},
+  "kanniyakumari": {soil:"Laterite Soil", gw:"70%", rain:1400},
+  "karur": {soil:"Red Loam", gw:"49%", rain:620},
+  "krishnagiri": {soil:"Red Sandy Soil", gw:"40%", rain:830},
+  "madurai": {soil:"Clay Soil", gw:"41%", rain:840},
+  "mayiladuthurai": {soil:"Alluvial Soil", gw:"65%", rain:1300},
+  "nagapattinam": {soil:"Alluvial Clay", gw:"68%", rain:1350},
+  "namakkal": {soil:"Red Loam", gw:"47%", rain:750},
+  "nilgiris": {soil:"Mountain Soil", gw:"72%", rain:1750},
+  "perambalur": {soil:"Black Cotton Soil", gw:"46%", rain:910},
+  "pudukkottai": {soil:"Sandy Clay", gw:"55%", rain:950},
+  "ramanathapuram": {soil:"Sandy Soil", gw:"39%", rain:840},
+  "ranipet": {soil:"Red Sandy Loam", gw:"50%", rain:1050},
+  "salem": {soil:"Loamy Soil", gw:"38%", rain:900},
+  "sivagangai": {soil:"Clay, Laterite", gw:"42%", rain:920},
+  "tenkasi": {soil:"Black Loam", gw:"58%", rain:1400},
+  "thanjavur": {soil:"Alluvial Soil", gw:"67%", rain:1250},
+  "theni": {soil:"Red Loam", gw:"55%", rain:1200},
+  "thiruvallur": {soil:"Sandy Clay", gw:"57%", rain:1150},
+  "thiruvarur": {soil:"Alluvial Clay", gw:"60%", rain:1270},
+  "thoothukudi": {soil:"Red Sandy Soil", gw:"48%", rain:900},
+  "tiruchirappalli": {soil:"Red Loam", gw:"51%", rain:900},
+  "tirunelveli": {soil:"Alluvial Soil", gw:"52%", rain:850},
+  "tirupathur": {soil:"Red Sandy Soil", gw:"47%", rain:1050},
+  "tiruppur": {soil:"Black Soil", gw:"50%", rain:640},
+  "tiruvannamalai": {soil:"Red Loam", gw:"49%", rain:1000},
+  "vellore": {soil:"Red Loamy Soil", gw:"45%", rain:1060},
+  "viluppuram": {soil:"Sandy Loam", gw:"56%", rain:1200},
+  "virudhunagar": {soil:"Red Soil", gw:"44%", rain:820}
+};
+
+/* place→district fallback */
+const placeToDistrict = {
+  "perungalathur":"chengalpattu","tambaram":"chengalpattu","pallavaram":"chennai","chromepet":"chengalpattu",
+  "guduvancheri":"chengalpattu","velachery":"chennai","adyar":"chennai","avadi":"thiruvallur","porur":"chennai",
+  "madipakkam":"chennai","ambattur":"chennai","koyambedu":"chennai","sriperumbudur":"kallakurichi","kanchipuram":"kancheepuram",
+  "nagercoil":"kanniyakumari","coimbatore":"coimbatore","ooty":"nilgiris","erode":"erode","tiruppur":"tiruppur",
+  "dindigul":"dindigul","ramanathapuram":"ramanathapuram","thanjavur":"thanjavur","mayiladuthurai":"mayiladuthurai",
+  "salem":"salem","namakkal":"namakkal","vellore":"vellore","ranipet":"ranipet","pudukkottai":"pudukkottai",
+  "virudhunagar":"virudhunagar","tirunelveli":"tirunelveli","theni":"theni","karur":"karur","perambalur":"perambalur",
+  "thiruvarur":"thiruvarur"
+  // extend as needed
+};
+
+/* basic crop list used for demand/profit */
+const cropList = ["Paddy","Maize","Millets","Groundnut","Cotton","Sugarcane","Banana","Turmeric","Vegetables","Coconut"];
+
+/* UI refs */
+const refs = {
+  coordsText: document.getElementById('coordsText'),
+  addressText: document.getElementById('addressText'),
+  soilText: document.getElementById('soilText'),
+  gwText: document.getElementById('gwText'),
+  rainText: document.getElementById('rainText'),
+  tempText: document.getElementById('tempText'),
+  humText: document.getElementById('humText'),
+  precipText: document.getElementById('precipText'),
+};
+
+/* ------------------ Map init (Leaflet) ------------------ */
+let map, marker;
+function initLeaflet(lat=11.0, lon=78.0){
+  if(map){ map.off(); map.remove(); }
+  map = L.map('map', {scrollWheelZoom:false}).setView([lat, lon], 10);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+  marker = L.marker([lat, lon]).addTo(map);
+}
+function updateLeaflet(lat, lon){
+  if(!map) initLeaflet(lat, lon);
+  map.setView([lat, lon], 11);
+  marker.setLatLng([lat, lon]);
+}
+
+/* ------------------ Weather (Open-Meteo) ------------------ */
+async function fetchWeather(lat, lon){
+  try {
+    const start = new Date().toISOString().slice(0,10);
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=relativehumidity_2m,temperature_2m&daily=rain_sum&current_weather=true&timezone=auto&start_date=${start}&end_date=${start}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const temp = data.current_weather?.temperature ?? (data.hourly?.temperature_2m?.[0] ?? null);
+    const humidity = data.hourly?.relativehumidity_2m ? data.hourly.relativehumidity_2m[data.hourly.relativehumidity_2m.length-1] : null;
+    const dailyPrecip = data.daily?.rain_sum?.[0] ?? 0;
+    return { temp: temp!==null?parseFloat(temp):null, humidity: humidity!==null?parseFloat(humidity):null, dailyPrecip: parseFloat(dailyPrecip) };
+  } catch(e){
+    return { temp:null, humidity:null, dailyPrecip:0 };
+  }
+}
+
+/* ------------------ Farmer counts generator (deterministic) ------------------ */
+function farmersCountForDistrict(name){
+  // deterministic pseudo-random based on name -> number 2000..40000
+  let s = name.split('').reduce((a,c)=>a + c.charCodeAt(0), 0);
+  const min = 2000, max = 40000;
+  const v = min + (s * 9973) % (max - min);
+  return Math.round(v);
+}
+
+/* ------------------ Major/minor crops based on soil heuristic ------------------ */
+function cropsBySoil(soil){
+  const s = (soil||'').toLowerCase();
+  if(s.includes('alluvial') || s.includes('loam')) return {major:["Paddy","Sugarcane","Banana"], minor:["Vegetables","Turmeric"]};
+  if(s.includes('black')) return {major:["Cotton","Maize","Sorghum"], minor:["Groundnut","Millets"]};
+  if(s.includes('red')) return {major:["Millets","Groundnut","Red Gram"], minor:["Cotton","Vegetables"]};
+  if(s.includes('sandy')) return {major:["Coconut","Cashew"], minor:["Watermelon","Millets"]};
+  if(s.includes('clay')) return {major:["Paddy","Turmeric"], minor:["Sugarcane","Vegetables"]};
+  return {major:["Maize","Vegetables"], minor:["Groundnut","Millets"]};
+}
+
+/* ------------------ Profitability scoring (simple) ------------------ */
+function profitScoresForSoil(soil){
+  // baseline profitability scores (1..100)
+  const base = {
+    "Paddy": 75, "Maize":60, "Millets":70, "Groundnut":68, "Cotton":65,
+    "Sugarcane":78, "Banana":80, "Turmeric":72, "Vegetables":70, "Coconut":66, "Sorghum":60, "Red Gram":55
+  };
+  // adjust by soil type
+  const s = (soil||'').toLowerCase();
+  const multiplier = {};
+  cropList.concat(["Sorghum","Red Gram"]).forEach(c=>multiplier[c]=1.0);
+  if(s.includes('alluvial')) { multiplier["Paddy"] = 1.12; multiplier["Sugarcane"]=1.08; multiplier["Banana"]=1.05; }
+  if(s.includes('black')) { multiplier["Cotton"]=1.12; multiplier["Maize"]=1.08; multiplier["Millets"]=0.9; }
+  if(s.includes('red')) { multiplier["Millets"]=1.15; multiplier["Groundnut"]=1.05; multiplier["Cotton"]=0.9; }
+  if(s.includes('sandy')) { multiplier["Coconut"]=1.15; multiplier["Groundnut"]=0.9; multiplier["Vegetables"]=0.85; }
+  if(s.includes('clay')) { multiplier["Paddy"]=1.1; multiplier["Turmeric"]=1.08; }
+  // compute final scores and normalize to 0..100
+  const scores = {};
+  for(const c of Object.keys(base)){
+    scores[c] = Math.round(base[c] * (multiplier[c] || 1.0));
+  }
+  // return top 6 crops sorted
+  const arr = Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  return arr; // [ [crop,score], ... ]
+}
+
+/* ------------------ Demand index for crops (district-specific heuristic) ------------------ */
+function demandIndexForDistrict(district, rainfall){
+  // base demand values
+  const base = {"Paddy":85,"Maize":70,"Millets":60,"Groundnut":65,"Cotton":60,"Sugarcane":75,"Banana":78,"Turmeric":68,"Vegetables":77,"Coconut":55};
+  // adjust by rainfall: more rain => paddy demand up
+  const r = rainfall || 800;
+  const delta = (r - 800)/800; // -1 .. +2
+  const result = {};
+  for(const crop in base){
+    let val = base[crop];
+    if(crop==="Paddy") val = Math.round(val * (1 + 0.6*delta));
+    if(crop==="Millets") val = Math.round(val * (1 - 0.3*delta));
+    if(crop==="Sugarcane") val = Math.round(val * (1 + 0.25*delta));
+    // clamp 10..100
+    val = Math.max(10, Math.min(100, val));
+    result[crop]=val;
+  }
+  return result;
+}
+
+/* ------------------ Charts setup ------------------ */
+let farmersChart, cropShareChart, profitChart, demandChart;
+
+function createCharts(){
+  const ctxF = document.getElementById('farmersChart').getContext('2d');
+  farmersChart = new Chart(ctxF, {
+    type: 'bar',
+    data: { labels: ['District','TN Average'], datasets:[{ label:'Farmers', data:[0,0], backgroundColor:['#1f8f4a','#94d3a2'] }] },
+    options: { responsive:true, plugins:{legend:{display:false}} , scales:{ y:{ beginAtZero:true } } }
+  });
+
+  const ctxP = document.getElementById('cropShareChart').getContext('2d');
+  cropShareChart = new Chart(ctxP, {
+    type: 'pie',
+    data: { labels:['Major Crops','Minor Crops'], datasets:[{ data:[70,30], backgroundColor:['#1f8f4a','#f59e0b'] }] },
+    options:{ responsive:true }
+  });
+
+  const ctxProfit = document.getElementById('profitChart').getContext('2d');
+  profitChart = new Chart(ctxProfit, {
+    type:'bar',
+    data:{ labels:[], datasets:[{ label:'Profit Score', data:[], backgroundColor:'#60a5fa' }] },
+    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, max:100 } } }
+  });
+
+  const ctxD = document.getElementById('demandChart').getContext('2d');
+  demandChart = new Chart(ctxD, {
+    type:'bar',
+    data:{ labels:[], datasets:[{ label:'Demand Index', data:[], backgroundColor:'#f97316' }] },
+    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, max:100 } } }
+  });
+}
+
+/* ------------------ District detection + update flow ------------------ */
+function detectDistrictFromReverse(addressObj){
+  if(!addressObj) return null;
+  const fields = ['county','state_district','region','city_district','municipality','town','village','city','hamlet','suburb'];
+  for(const f of fields){
+    if(addressObj[f]){
+      const val = addressObj[f].toLowerCase();
+      const cleaned = val.replace(/\bdistrict\b/,'').replace(/\bdivision\b/,'').trim();
+      if(tnData[cleaned]) return cleaned;
+      const tokens = cleaned.split(/[\s,]+/);
+      for(const t of tokens){
+        if(placeToDistrict[t]) return placeToDistrict[t];
+      }
+    }
+  }
+  const display = (addressObj.display_name || '').toLowerCase();
+  for(const key in placeToDistrict){
+    if(display.includes(key)) return placeToDistrict[key];
+  }
+  return null;
+}
+
+async function handleLocation(lat, lon, addressDisplay, addressObj){
+  refs.coordsText.textContent = `Lat: ${lat.toFixed(5)}, Lon: ${lon.toFixed(5)}`;
+  refs.addressText.textContent = addressDisplay || '—';
+  updateLeaflet(lat, lon);
+
+  // district detection
+  let district = detectDistrictFromReverse(addressObj) || null;
+  if(!district){
+    try{
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&zoom=10&addressdetails=1`);
+      const j = await r.json();
+      district = detectDistrictFromReverse(j.address || j);
+    } catch(e){}
+  }
+
+  // load district agricultural info
+  if(district && tnData[district]){
+    const d = tnData[district];
+    refs.soilText.textContent = d.soil;
+    refs.gwText.textContent = d.gw;
+    refs.rainText.textContent = d.rain + ' mm';
+    updateAnalyticsForDistrict(district, d);
+  } else {
+    refs.soilText.textContent = 'Not found — try manual input';
+    refs.gwText.textContent = '-';
+    refs.rainText.textContent = '-';
+    clearCharts();
+  }
+
+  // weather
+  const w = await fetchWeather(lat, lon);
+  refs.tempText.textContent = w.temp !== null ? `${w.temp} °C` : '-';
+  refs.humText.textContent = w.humidity !== null ? `${w.humidity} %` : '-';
+  refs.precipText.textContent = `${w.dailyPrecip} mm`;
+}
+
+async function handleManual(entry){
+  const q = entry.trim();
+  if(!q) return alert('Enter district or locality.');
+  refs.addressText.textContent = q;
+  try{
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q + ' tamil nadu')}`);
+    const j = await res.json();
+    if(!j || j.length === 0) {
+      const key = q.toLowerCase().replace(/\s+district$/,'');
+      if(tnData[key]){
+        const d = tnData[key];
+        refs.soilText.textContent = d.soil;
+        refs.gwText.textContent = d.gw;
+        refs.rainText.textContent = d.rain + ' mm';
+        updateAnalyticsForDistrict(key, d);
+      } else {
+        alert('Could not geocode or match district. Try a district name like "coimbatore" or locality with district suffix.');
+      }
+      return;
+    }
+    const lat = parseFloat(j[0].lat), lon = parseFloat(j[0].lon);
+    updateLeaflet(lat, lon);
+    // try find district in display_name
+    const display = (j[0].display_name || '').toLowerCase();
+    let match = Object.keys(tnData).find(k => display.includes(k));
+    if(!match){
+      // fallback token mapping
+      const tokens = display.split(/[\s,]+/);
+      for(const t of tokens){
+        if(placeToDistrict[t]) { match = placeToDistrict[t]; break; }
+      }
+    }
+    if(match){
+      const d = tnData[match];
+      refs.soilText.textContent = d.soil;
+      refs.gwText.textContent = d.gw;
+      refs.rainText.textContent = d.rain + ' mm';
+      updateAnalyticsForDistrict(match, d);
+    } else {
+      refs.soilText.textContent = 'Not found — try district name';
+      refs.gwText.textContent = '-';
+      refs.rainText.textContent = '-';
+      clearCharts();
+    }
+    const w = await fetchWeather(lat, lon);
+    refs.tempText.textContent = w.temp !== null ? `${w.temp} °C` : '-';
+    refs.humText.textContent = w.humidity !== null ? `${w.humidity} %` : '-';
+    refs.precipText.textContent = `${w.dailyPrecip} mm`;
+  } catch(e){
+    alert('Geocode failed: ' + e);
+  }
+}
+
+/* ------------------ Update analytics & charts ------------------ */
+function updateAnalyticsForDistrict(districtKey, districtData){
+  // farmer count
+  const count = farmersCountForDistrict(districtKey);
+  // state average compute (deterministic average)
+  let sum=0, n=0;
+  for(const k in tnData){ sum += farmersCountForDistrict(k); n++; }
+  const avg = Math.round(sum/n);
+
+  // update farmersChart
+  farmersChart.data.labels = [districtKey.toUpperCase(), 'TN Average'];
+  farmersChart.data.datasets[0].data = [count, avg];
+  farmersChart.update();
+
+  // major/minor
+  const crops = cropsBySoil(districtData.soil);
+  const majorCount = crops.major.length;
+  const minorCount = crops.minor.length;
+  cropShareChart.data.labels = ['Major Crops','Minor Crops'];
+  cropShareChart.data.datasets[0].data = [majorCount, minorCount];
+  cropShareChart.update();
+
+  // profit chart
+  const profitArr = profitScoresForSoil(districtData.soil); // [ [crop,score], ... ]
+  const pLabels = profitArr.map(x=>x[0]);
+  const pData = profitArr.map(x=>x[1]);
+  profitChart.data.labels = pLabels;
+  profitChart.data.datasets[0].data = pData;
+  profitChart.update();
+
+  // demand chart (using district rainfall)
+  const demand = demandIndexForDistrict(districtKey, districtData.rain);
+  const dLabels = Object.keys(demand);
+  const dData = dLabels.map(k=>demand[k]);
+  demandChart.data.labels = dLabels;
+  demandChart.data.datasets[0].data = dData;
+  demandChart.update();
+}
+
+function clearCharts(){
+  farmersChart.data.labels = ['—','—'];
+  farmersChart.data.datasets[0].data = [0,0];
+  farmersChart.update();
+
+  cropShareChart.data.datasets[0].data = [0,0];
+  cropShareChart.update();
+
+  profitChart.data.labels = [];
+  profitChart.data.datasets[0].data = [];
+  profitChart.update();
+
+  demandChart.data.labels = [];
+  demandChart.data.datasets[0].data = [];
+  demandChart.update();
+}
+
+/* ------------------ UI wiring ------------------ */
+document.getElementById('btn-loc').addEventListener('click', ()=>{
+  if(!navigator.geolocation) return alert('Geolocation not supported.');
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const lat = pos.coords.latitude, lon = pos.coords.longitude;
+    // quick reverse lookup
+    let display = '';
+    let addressObj = null;
+    try{
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`);
+      const j = await r.json();
+      display = j.display_name || '';
+      addressObj = j.address || j;
+    } catch(e){}
+    await handleLocation(lat, lon, display, addressObj);
+  }, err=>{
+    alert('Location access denied or unavailable.');
+  }, {enableHighAccuracy:true});
+});
+
+document.getElementById('btn-manual').addEventListener('click', ()=>{
+  handleManual(document.getElementById('manualDistrict').value || '');
+});
+
+document.getElementById('saveAlerts').addEventListener('click', ()=>{
+  const t = parseFloat(document.getElementById('alertTemp').value || NaN);
+  const h = parseFloat(document.getElementById('alertHum').value || NaN);
+  const r = parseFloat(document.getElementById('alertRain').value || NaN);
+  if(!isNaN(t)) localStorage.setItem('alertTemp', t);
+  if(!isNaN(h)) localStorage.setItem('alertHum', h);
+  if(!isNaN(r)) localStorage.setItem('alertRain', r);
+  alert('Saved alert thresholds (stored locally).');
+});
+
+/* ------------------ Init ------------------ */
+initLeaflet(11.0,78.0);
+createCharts();
+
+/* expose helper: allow manual testing in console */
+window._agri_helpers = {tnData, placeToDistrict, farmersCountForDistrict, recommendCrops: null};
+</script>
+
+</body>
+</html>

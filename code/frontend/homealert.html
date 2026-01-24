@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Home - AGRILINK</title>
+
+  <style>
+    /* Bell Icon Container */
+    #notifContainer {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      cursor: pointer;
+      z-index: 9999;
+    }
+
+    /* Bell Icon */
+    #notifBell {
+      font-size: 30px;
+    }
+
+    /* Red Dot Notification */
+    #notifDot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 12px;
+      height: 12px;
+      background: red;
+      border-radius: 50%;
+      display: none;   /* hidden by default */
+    }
+
+    /* Popup Box */
+    #alertPopup {
+      position: fixed;
+      top: 70px;
+      left: 20px;
+      width: 300px;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0px 4px 20px rgba(0,0,0,0.2);
+      padding: 15px;
+      border-radius: 10px;
+      display: none;
+      z-index: 9999;
+    }
+
+    #alertPopup h4 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    #alertPopup p {
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    /* Close Button */
+    #closePopup {
+      float: right;
+      font-size: 22px;
+      cursor: pointer;
+      color: red;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- <h1>AGRILINK</h1> -->
+
+  <!-- Bell with red dot -->
+  <div id="notifContainer">
+    <span id="notifBell">🔔</span>
+    <span id="notifDot"></span>
+  </div>
+
+  <!-- Popup Box -->
+  <div id="alertPopup">
+    <span id="closePopup">&times;</span>
+    <h4>Latest Alert</h4>
+    <p id="alertMessage">Loading...</p>
+  </div>
+
+  <script>
+    let lastSeenAlert = ""; 
+    let currentAlert = "";  
+
+    async function loadAlert() {
+      const res = await fetch("http://localhost:5000/api/alert");
+      const data = await res.json();
+
+      currentAlert = data.message;
+      document.getElementById("alertMessage").innerText = currentAlert;
+
+      
+      if (currentAlert !== lastSeenAlert) {
+        document.getElementById("notifDot").style.display = "block";
+      }
+    }
+
+    
+    loadAlert();
+    setInterval(loadAlert, 10000);
+
+    
+    document.getElementById("notifContainer").addEventListener("click", () => {
+      document.getElementById("alertPopup").style.display = "block";
+      document.getElementById("notifDot").style.display = "none";
+
+      
+      lastSeenAlert = currentAlert;
+    });
+
+    
+    document.getElementById("closePopup").addEventListener("click", () => {
+      document.getElementById("alertPopup").style.display = "none";
+    });
+  </script>
+
+</body>
+</html>

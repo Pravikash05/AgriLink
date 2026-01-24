@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agriculture Chatbot - Auto Generated Dataset</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f7f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  #chatbot {
+    width: 400px;
+    max-width: 95vw;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #header {
+    background: #2e7d32;
+    color: white;
+    padding: 16px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  #chat-window {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .message {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 20px;
+    line-height: 1.4;
+    font-size: 0.95rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .bot-message {
+    background: #a5d6a7;
+    align-self: flex-start;
+    color: #1b5e20;
+  }
+  .user-message {
+    background: #81c784;
+    align-self: flex-end;
+    color: #1b5e20;
+  }
+  #input-area {
+    display: flex;
+    border-top: 1px solid #ccc;
+    background: #e8f5e9;
+  }
+  #input-area input[type="text"] {
+    flex: 1;
+    font-size: 1rem;
+    border: none;
+    padding: 14px 16px;
+    border-radius: 0 0 0 12px;
+    outline: none;
+    background: #f1f8e9;
+  }
+  #input-area button {
+    background: #2e7d32;
+    border: none;
+    color: white;
+    padding: 14px 20px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 0 0 12px 0;
+    transition: background-color 0.3s ease;
+  }
+  #input-area button:hover {
+    background: #1b5e20;
+  }
+  #input-area input[type="text"]::placeholder {
+    color: #4caf50;
+  }
+</style>
+</head>
+<body>
+  <div id="chatbot" role="main" aria-label="Agriculture Chatbot">
+    <div id="header">Agriculture QuickBot</div>
+    <div id="chat-window" aria-live="polite" aria-atomic="false"></div>
+    <form id="input-area" onsubmit="return sendMessage();">
+      <input type="text" id="user-input" autocomplete="off" placeholder="Ask about crops, weather, pests..." aria-label="Type your message" required />
+      <button type="submit" aria-label="Send message">Send</button>
+    </form>
+  </div>
+
+<script>
+  const chatWindow = document.getElementById('chat-window');
+  const userInput = document.getElementById('user-input');
+
+  // Define agriculture policy and scheme Q&A
+  const agriculturePolicyQnA = [
+    { question: "What is the objective of the National Agricultural Policy?", answer: "The policy aims to promote sustainable and inclusive agriculture." },
+    { question: "How much financial aid does PM-KISAN provide to farmers?", answer: "PM-KISAN provides financial assistance of Rs. 6,000 annually to farmers." },
+    { question: "What is the purpose of PMFBY?", answer: "PMFBY offers crop insurance against natural disasters to protect farmers' income." },
+    { question: "What is the aim of Soil Health Management?", answer: "The scheme aims to improve soil fertility and encourage sustainable farming practices." },
+    { question: "How does PMKSY improve irrigation", answer: "PMKSY enhances irrigation coverage by funding water conservation and irrigation projects." },
+    { question: "What is the goal of RKVY?", answer: "RKVY aims to increase agricultural production by providing funding to the agricultural sector." },
+    { question: "What is the Agri-Export Policy?", answer: "The Agri-Export Policy aims to promote the export of agricultural products from India." },
+    { question: "What is the purpose of KCC?", answer: "KCC provides farmers with credit to meet their agricultural needs." },
+    { question: "What is the goal of BPKP?", answer: "BPKP aims to promote nutrition through better farming practices and crop selection." },
+    { question: "How does AIF support agriculture?", answer: "AIF funds infrastructure projects for the development of rural areas and agricultural growth." },
+    
+  ];
+
+  
+  // Generate Q&A dataset for agriculture topics
+  function generateDataset() {
+    const topics = [
+      {
+        topic: 'summer crops',
+        keywords: ['summer', 'crops', 'plant'],
+        questionTemplates: [
+          'what crops grow well in {season}',
+          'best crops for {season}',
+          'what should I plant in {season}',
+          '{season} crops',
+        ],
+        answerTemplate: 'The best crops for {season} include tomatoes, cucumbers, peppers, and okra. These thrive during warm weather.'
+      },
+      // Add more topic templates as required...
+    ];
+
+    const dataset = [];
+
+    topics.forEach(({ questionTemplates, answerTemplate }) => {
+      questionTemplates.forEach(qTemplate => {
+        let question = qTemplate.replace('{season}', 'summer');
+        dataset.push({ question, answer: answerTemplate.replace('{season}', 'summer') });
+      });
+    });
+
+    return dataset;
+  }
+
+  // Combine agriculture policy and general dataset
+  const qaPairs = agriculturePolicyQnA.concat(generateDataset());
+
+  function addMessage(message, fromBot = true) {
+    const messageEl = document.createElement('div');
+    messageEl.className = 'message ' + (fromBot ? 'bot-message' : 'user-message');
+    messageEl.textContent = message;
+    chatWindow.appendChild(messageEl);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  // Match question to answer
+  function findAnswer(question) {
+    const q = question.toLowerCase();
+    for (const pair of qaPairs) {
+      if (q.includes(pair.question.toLowerCase())) {
+        return pair.answer;
+      }
+    }
+    return "Sorry, I don't have an answer to that right now. Try asking about crops, pests, fertilizer, or weather.";
+  }
+
+  function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return false;
+
+    addMessage(text, false);
+    userInput.value = '';
+    
+    setTimeout(() => {
+      const answer = findAnswer(text);
+      addMessage(answer, true);
+    }, 700);
+
+    return false;
+  }
+
+  // Greeting message on load
+  window.onload = () => {
+    addMessage('Hello! I am Agriculture QuickBot. Ask me anything about crops, pests, weather, or farming tips.');
+  };
+</script>
+</body>
+</html>

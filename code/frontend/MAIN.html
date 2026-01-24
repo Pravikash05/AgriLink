@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGRILINK | The Friend of Farmer</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    /* 🔹 Navbar */
+    header {
+      background: #1d1d1d;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    header img {
+      height: 50px;
+    }
+
+    header h2 {
+      font-size: 1.8em;
+      letter-spacing: 1px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: white;
+      margin: 0 15px;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      color: #93f9b9;
+    }
+
+    /* 🔹 Slideshow styling */
+.slideshow-container {
+  position: relative;
+  max-width: 100%;
+  height: 100vh; /* makes it full screen height */
+  overflow: hidden;
+  margin: 0; /* removes top white space */
+  padding: 0;
+}
+header {
+  background-color: #111;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 10;
+  height: 80px;
+}
+body {
+  margin: 0;
+  padding-top: 80px; /* height of header */
+}
+
+
+    .mySlides {
+      display: none;
+    }
+
+    .mySlides img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(100%);
+    }
+
+    .slide-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      text-align: center;
+    }
+
+    .slide-text h1 {
+      font-size: 3em;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .slide-text p {
+      font-size: 1.2em;
+      margin-top: 10px;
+    }
+
+    .prev, .next {
+      cursor: pointer;
+      position: absolute;
+      top: 50%;
+      width: auto;
+      padding: 16px;
+      color: white;
+      font-weight: bold;
+      font-size: 24px;
+      transition: 0.3s;
+      border-radius: 0 3px 3px 0;
+      user-select: none;
+      background: rgba(0,0,0,0.3);
+    }
+
+    .next {
+      right: 0;
+      border-radius: 3px 0 0 3px;
+    }
+
+    .prev:hover, .next:hover {
+      background: rgba(0,0,0,0.6);
+    }
+
+    .dot-container {
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .dot {
+      cursor: pointer;
+      height: 12px;
+      width: 12px;
+      margin: 0 4px;
+      background-color: #bbb;
+      border-radius: 50%;
+      display: inline-block;
+      transition: background-color 0.4s ease;
+    }
+
+    .active, .dot:hover {
+      background-color: #1d976c;
+    }
+
+    /* 🔹 Login Section */
+    .login-section {
+      background: white;
+      text-align: center;
+      padding: 60px 20px;
+      margin: 30px auto;
+      border-radius: 15px;
+      max-width: 700px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .login-section h2 {
+      font-size: 2em;
+      color: #1d976c;
+      margin-bottom: 20px;
+    }
+
+    .login-btn {
+      width: 220px;
+      padding: 15px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 10px;
+      background: #1d976c;
+      color: white;
+      margin: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-btn:hover {
+      background: #14804b;
+      transform: scale(1.05);
+    }
+
+    /* 🔹 Footer */
+    footer {
+      text-align: center;
+      background: #1d1d1d;
+      color: white;
+      padding: 15px 0;
+      font-size: 0.9em;
+      letter-spacing: 0.5px;
+    }
+
+    footer span {
+      color: #93f9b9;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🔹 Navbar -->
+  <header>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img src="Designer (1).png" alt="AGRILINK Logo">
+      <h2>AGRILINK</h2>
+    </div>
+    <nav>
+      <!-- <a href="#">Our Mission</a>
+      <a href="#">Shop</a>
+      <a href="#">Harvest Memories</a>
+      <a href="#">Contact Us</a> -->
+    </nav>
+  </header>
+
+  <!-- 🔹 Slideshow Section -->
+  <div class="slideshow-container">
+    <div class="mySlides fade">
+      <img src="mainimg1.png" alt="">
+      <div class="slide-text">
+        <!-- <h1>AGRILINK</h1>
+        <p>The Friend of Farmer</p> -->
+      </div>
+    </div>
+
+    <div class="mySlides fade">
+      <img src="mainimg2.png" alt="">
+      <div class="slide-text">
+        <!-- <h1>Smart Farming</h1>
+        <p>Connecting Farmers Digitally</p> -->
+      </div>
+    </div>
+
+    <div class="mySlides fade">
+      <img src="mainimg3.png" alt="">
+      <div class="slide-text">
+        <!-- <h1>Crop Insights</h1>
+        <p>Grow with Knowledge and Data</p> -->
+      </div>
+    </div>
+
+    <div class="mySlides fade">
+      <img src="mainimg4.png" alt="">
+      <div class="slide-text">
+        <!-- <h1>Modern Agriculture</h1>
+        <p>Empowering Indian Farmers</p> -->
+      </div>
+    </div>
+
+    <div class="mySlides fade">
+      <img src="mainimg5.png" alt="">
+      <div class="slide-text">
+        <!-- <h1>Future of Farming</h1>
+        <p>Innovation Meets Agriculture</p> -->
+      </div>
+    </div>
+
+    <!-- Arrows -->
+    <!-- <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+    <a class="next" onclick="plusSlides(1)">&#10095;</a> -->
+  </div>
+
+  <!-- Dots -->
+  <div class="dot-container">
+    <span class="dot" onclick="currentSlide(1)"></span>
+    <span class="dot" onclick="currentSlide(2)"></span>
+    <span class="dot" onclick="currentSlide(3)"></span>
+    <span class="dot" onclick="currentSlide(4)"></span>
+    <span class="dot" onclick="currentSlide(5)"></span>
+  </div>
+
+  <!-- 🔹 Login Section -->
+  <div class="login-section">
+    <h2>Login Portal</h2>
+    <p>Select your role to continue:</p>
+    <button class="login-btn" onclick="redirectTo('login.html')">👨‍🌾 Farmer Login</button>
+    <button class="login-btn" onclick="redirectTo('adminpage.html')">🧑‍💼 Admin Login</button>
+  </div>
+
+  <!-- 🔹 Footer -->
+  <footer>
+    <p>© 2025 <span>AGRILINK</span> | Empowering Farmers with Technology</p>
+  </footer>
+
+  <!-- 🔹 JavaScript -->
+  <script>
+    let slideIndex = 0;
+    showSlides();
+
+    function showSlides() {
+      let i;
+      let slides = document.getElementsByClassName("mySlides");
+      let dots = document.getElementsByClassName("dot");
+      for (i = 0; i < slides.length; i++) {
+        slides[i].style.display = "none";
+      }
+      slideIndex++;
+      if (slideIndex > slides.length) {slideIndex = 1}
+      for (i = 0; i < dots.length; i++) {
+        dots[i].className = dots[i].className.replace(" active", "");
+      }
+      slides[slideIndex-1].style.display = "block";
+      dots[slideIndex-1].className += " active";
+      setTimeout(showSlides, 4000); // Auto change every 4 sec
+    }
+
+    function plusSlides(n) {
+      slideIndex += n - 1;
+      showSlides();
+    }
+
+    function currentSlide(n) {
+      slideIndex = n - 1;
+      showSlides();
+    }
+
+    function redirectTo(page) {
+      window.location.href = page;
+    }
+  </script>
+
+</body>
+</html>

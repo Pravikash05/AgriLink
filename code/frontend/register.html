@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Registration</title>
+  <link rel="stylesheet" href="signstyle.css">
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="title">Farmer Registration</div>
+
+    <div class="content">
+      <form action="http://localhost:5000/register" method="POST">
+
+        <div class="user-details">
+
+          <div class="input-box">
+              <span class="details">Farmer Name</span>
+              <input type="text" name="name" placeholder="Enter your name" required>
+          </div>
+
+          <div class="input-box">
+              <span class="details">District</span>
+              <input type="text" name="district" placeholder="Enter district" required>
+          </div>
+
+          <div class="input-box">
+              <span class="details">Land Details</span>
+              <input type="text" name="land_details" placeholder="Soil type, irrigation etc." required>
+          </div>
+
+          <div class="input-box">
+              <span class="details">Land Area (in acres)</span>
+              <input type="number" name="land_area" step="0.1" placeholder="Example: 3.5" required>
+          </div>
+
+          <div class="input-box">
+              <span class="details">Last 3 Years Profit (₹)</span>
+              <input type="text" name="profit_3years" placeholder="Example: 2,50,000" required>
+          </div>
+
+          <div class="input-box">
+              <span class="details">Crop Variety</span>
+              <input type="text" name="crop_variety" placeholder="Example: Tomato, Paddy, Millet" required>
+          </div>
+
+        </div>
+
+        <div class="button">
+            <input type="submit" value="Register Farmer">
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</body>
+</html>

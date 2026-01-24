@@ -1,0 +1,338 @@
+/* General styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f9f9f9;
+    color: #333;
+}
+
+/* Container */
+.container {
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Header */
+header {
+    background-color: #0e76a8;
+    color: #fff;
+    padding: 20px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 50px;
+}
+
+.logo {
+    height: 50px;
+}
+
+nav ul {
+    list-style-type: none;
+    display: flex;
+    margin: 0;
+    padding: 0;
+}
+
+nav ul li {
+    margin: 0 15px;
+}
+
+nav ul li a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s ease;
+}
+
+nav ul li a:hover {
+    color: #ffd700;
+}
+
+/* Intro section */
+.intro {
+    text-align: center;
+    padding: 50px 20px;
+    background-color: #1e90ff;
+    color: white;
+}
+
+.intro h1 {
+    margin-bottom: 20px;
+}
+
+.main-button {
+    background-color: #ffd700;
+    border: none;
+    padding: 15px 30px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.main-button:hover {
+    background-color: #ffcc00;
+}
+
+/* Sections */
+section {
+    padding: 50px 20px;
+    text-align: center;
+    background-color: #fff;
+    margin: 20px 0;
+}
+
+section h2 {
+    margin-bottom: 40px;
+    color: #0e76a8;
+}
+
+/* Roles and responsibilities */
+.roles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+}
+
+.role {
+    background-color: #f1f1f1;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 10px;
+    width: calc(50% - 40px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.role h3 {
+    color: #0e76a8;
+}
+
+.role p {
+    color: #555;
+}
+
+.role:hover {
+    transform: translateY(-10px);
+}
+
+/* Tasks */
+.tasks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+}
+
+.task {
+    background-color: #f1f1f1;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 10px;
+    width: calc(50% - 40px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: left;
+    transition: transform 0.3s ease;
+}
+
+.task-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 15px;
+}
+
+.task h3 {
+    color: #0e76a8;
+}
+
+.task p {
+    color: #555;
+}
+
+.task:hover {
+    transform: translateY(-10px);
+}
+
+/* Opportunities */
+.opportunities {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+}
+
+.opportunity {
+    background-color: #f1f1f1;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 10px;
+    width: calc(50% - 40px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: left;
+    transition: transform 0.3s ease;
+}
+
+.opportunity h3 {
+    color: #0e76a8;
+}
+
+.opportunity p {
+    color: #555;
+}
+
+.opportunity:hover {
+    transform: translateY(-10px);
+}
+
+/* How it operates */
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+}
+
+.step {
+    background-color: #f1f1f1;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 10px;
+    width: calc(20% - 40px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.step h3 {
+    background-color: #0e76a8;
+    color: #fff;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: inline-block;
+    line-height: 40px;
+    margin-bottom: 15px;
+}
+
+.step h4 {
+    color: #0e76a8;
+    margin-bottom: 10px;
+}
+
+.step p {
+    color: #555;
+}
+
+.step:hover {
+    transform: translateY(-10px);
+}
+
+/* Rewards */
+.rewards {
+    text-align: center;
+}
+
+.join-button {
+    background-color: #ffd700;
+    border: none;
+    padding: 15px 30px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-bottom: 40px;
+}
+
+.join-button:hover {
+    background-color: #ffcc00;
+}
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+}
+
+.card {
+    background-color: #f1f1f1;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 10px;
+    width: calc(50% - 40px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: left;
+    transition: transform 0.3s ease;
+}
+
+.card h3 {
+    color: #0e76a8;
+}
+
+.card p {
+    color: #555;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+}
+
+/* Footer */
+footer {
+    background-color: #333;
+    color: #fff;
+    padding: 50px 20px;
+    text-align: left;
+}
+
+.footer-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+}
+
+.footer-column {
+    width: calc(20% - 40px);
+    margin: 10px;
+}
+
+.footer-column h3 {
+    border-bottom: 2px solid #ffd700;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.footer-column p {
+    color: #bbb;
+}
+
+.footer-column ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.footer-column ul li {
+    margin-bottom: 10px;
+}
+
+.footer-column ul li a {
+    color: #ffd700;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-column ul li a:hover {
+    color: #fff;
+}
+
+.social-links a {
+    display: inline-block;
+    margin-right: 10px;
+    color: #ffd700;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.social-links a:hover {
+    color: #fff;
+}

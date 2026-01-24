@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Alert Panel</title>
+</head>
+<body>
+  <h2>Create New Alert</h2>
+  <form id="alertForm">
+    <textarea id="alertText" placeholder="Enter alert message..." required></textarea><br><br>
+    <button type="submit">Send Alert</button>
+  </form>
+  
+
+  <script>
+    document.getElementById("alertForm").addEventListener("submit", async function(e){
+      e.preventDefault();
+
+      const alertMessage = document.getElementById("alertText").value;
+
+      await fetch("http://localhost:5000/api/alert", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: alertMessage })
+      });
+
+      alert("Alert Sent Successfully!");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AGRILINK</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" type="text/css" href="styles.css">
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Slider</title>
+  <link rel="stylesheet" href="https://unpkg.com/swiper@8/swiper-bundle.min.css" />
+  <link rel="stylesheet" href="namecard.css">
+  <link rel="stylesheet" href="style1.css">
+</head>
+<body>
+  <iframe id="backgroundFrame" src="R.jpeg"></iframe>
+  
+  <header class="logo1">
+    <div class="left">
+    <h1>AGRILINK</h1>
+    <img class="logo" src="Designer (1).png" alt="logo">
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#mission">Our Mission</a></li>
+        <li><a href="sample.html" target="_blank"><button>Shop</button></a></li>
+        <li><a href="#photos">Harvesting Memories: Our Farm in Photos</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+
+      </ul>
+    </nav>
+    
+  </header>
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f4;
+    }
+
+    .marquee-container {
+        width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        background-color: #020d07;
+        color: white;
+        padding: 10px 0;
+        font-size: 1.2rem;
+        position: fixed;
+        bottom: 0;
+    }
+
+    .marquee {
+        display: inline-block;
+        animation: scroll 80s linear infinite;
+    }
+
+    @keyframes scroll {
+        from {
+            transform: translateX(10%);
+        }
+        to {
+            transform: translateX(-100%);
+        }
+    }
+
+    .highlight {
+        font-weight: bold;
+        color: yellow;
+    }
+    #fixed-video-container {
+  position: fixed;
+  bottom: 20px; 
+  right: 20px;  
+  z-index: 9999; 
+}
+
+#fixed-video {
+  width: 300px; 
+  height: auto;
+}
+
+</style>
+</head>
+<body>
+  <div id="fixed-video-container">
+    <video id="fixed-video" controls autoplay>
+      <source src="nir sp.mp4" type="video/mp4">
+      
+    </video>
+  </div>
+  
+
+<div class="marquee-container">
+    <div id="marquee" class="marquee">Loading real-time vegetable rates...</div>
+</div>
+
+<script>
+    function fetchVegetableRates() {
+        const vegetableRates = [
+        { name: "Avarai (1 Kg)", rate: "₹20 - ₹45" },
+      { name: "Amla (1 Kg)", rate: "₹10 - ₹100" },
+      { name: "Baby corn (1 Kg)", rate: "₹61 - ₹67" },
+      { name: "Beans (1 Kg)", rate: "₹20 - ₹45" },
+      { name: "Beetroot (1 Kg)", rate: "₹30 - ₹55" },
+      { name: "Bittergourd (1 Kg)", rate: "₹20 - ₹40" },
+      { name: "Brinjal (1 Kg)", rate: "₹10 - ₹25" },
+      { name: "Brinjal - Big (1 Kg)", rate: "₹10 - ₹30" },
+      { name: "Brinjal - Green (1 Kg)", rate: "₹40 - ₹45" },
+      { name: "Butter Beans (1 Kg)", rate: "₹54 - ₹60" },
+      { name: "Cabbage (1 Kg)", rate: "₹14 - ₹20" },
+      { name: "Capscicum - Red (1 Kg)", rate: "₹129 - ₹281" },
+      { name: "Capscicum - Green (1 Kg)", rate: "₹10 - ₹35" },
+      { name: "Carrot (1 Kg)", rate: "₹35 - ₹60" },
+      { name: "Cauliflower (1 Piece)", rate: "₹10 - ₹15" },
+      { name: "Chow Chow (1 Kg)", rate: "₹15 - ₹22" },
+      { name: "Cluster Beans (1 Kg)", rate: "₹52 - ₹57" },
+      { name: "Coconut (Small)", rate: "₹25 - ₹35" },
+      { name: "Coconut (Big)", rate: "₹35 - ₹55" },
+      { name: "Cucumber (1 Kg)", rate: "₹6 - ₹10" },
+      { name: "Double Beans (1 Kg)", rate: "₹50 - ₹95" },
+      { name: "Drumstick (1 Kg)", rate: "₹80 - ₹180" },
+      { name: "Garlic - Big (Hills) (1 Kg)", rate: "₹277 - ₹306" },
+      { name: "Garlic - Small (Country) (1 Kg)", rate: "₹200 - ₹220" },
+      { name: "Ginger (1 Kg)", rate: "₹140 - ₹150" },
+      { name: "Green Peas (1 Kg)", rate: "₹48 - ₹53" },
+      { name: "Green Chilli (1 Kg)", rate: "₹25 - ₹30" },
+      { name: "Karunai Kizhangu (1 Kg)", rate: "₹55 - ₹60" },
+      { name: "Kovakkai (1 Kg)", rate: "₹30 - ₹35" },
+      { name: "Ladies Fingers (1 Kg)", rate: "₹20 - ₹45" },
+      { name: "Mango - Raw (1 Kg)", rate: "₹20 - ₹40" },
+      { name: "Maravalli Kizhangu (1 Kg)", rate: "₹50 - ₹56" },
+      { name: "Noolkol (1 Kg)", rate: "₹30 - ₹60" },
+      { name: "Onion - Big (1 Kg)", rate: "₹30 - ₹74" },
+      { name: "Onion - Small (1 Kg)", rate: "₹30 - ₹70" },
+      { name: "Onion - White (1 Kg)", rate: "₹53 - ₹65" },
+      { name: "Peerkangai (1 Kg)", rate: "₹39 - ₹43" },
+      { name: "Potato (1 Kg)", rate: "₹25 - ₹50" },
+      { name: "Potatoes - Baby (1 Kg)", rate: "₹10 - ₹20" },
+      { name: "Radish (1 Kg)", rate: "₹15 - ₹25" },
+      { name: "Senaikizhangu (1 Kg)", rate: "₹20 - ₹40" },
+      { name: "Seppankizhangu (1 Kg)", rate: "₹31 - ₹34" },
+      { name: "Snake Gourd (1 Kg)", rate: "₹15 - ₹30" },
+      { name: "Bottle Gourd (1 Kg)", rate: "₹26 - ₹29" },
+      { name: "Tomato - Bangalore (1 Kg)", rate: "₹21 - ₹35" },
+      { name: "Tomato - Local (1 Kg)", rate: "₹23 - ₹40" },
+      { name: "Vazhai Poo (1 Piece)", rate: "₹23 - ₹25" },
+      { name: "Vazhai Thandu (1 Piece)", rate: "₹6 - ₹10" },
+      { name: "Yellow Pumpkin (1 Kg)", rate: "₹24 - ₹27" }
+        ];
+
+        return vegetableRates;
+    }
+
+    function updateMarquee() {
+        const rates = fetchVegetableRates();
+        const marqueeElement = document.getElementById("marquee");
+
+      
+        let text = rates.map(rate => `${rate.name}: <span class="highlight">${rate.rate}</span>`).join(" | ");
+        marqueeElement.innerHTML = text;
+    }
+
+   
+    updateMarquee();
+    
+
+    
+    setInterval(updateMarquee, 15000);
+</script>
+
+  
+  <div class="slot1">
+    <img class="slot1" src="Screenshot (10).png"alt="slot1">
+    <div class="slot1.text" ></div>
+
+  
+  <div class="images">
+  <img src="farmerphoto1.jpg" alt="">
+  <section class="services">
+    <h2>Our Services</h2>
+    <b>Comprehensive Suggestions for Farmers</b>
+    <br>
+    <b>Real-Time Weather Information</b>
+    <br>
+    <b>Insights for Intermediaries</b>
+    <br>
+    <b>Connection to Travel Agencies</b>
+    <br>
+    <b>Mediation for Small Retailers</b>
+    <br>
+    <small>At AGRILINK, our mission is to provide sustainable agricultural solutions that meet the needs of our clients while ensuring the long-term health of the land. We believe that by working together, we can create a better future for agriculture.Comprehensive Suggestions for Farmers: Providing tailored advice to farmers based on crop percentages and past data analysis to prevent loss of market demand and stabilize prices.
+      Real-Time Weather Information: Displaying current wind conditions and detailed rain information to assist farmers in making informed decisions about their crops.
+      Insights for Intermediaries: Presenting district-wise crop percentages and farmer-set rates to intermediaries, facilitating informed purchasing decisions.
+      Connection to Travel Agencies: Streamlining travel arrangements for intermediaries wishing to purchase crop yields from farmers.
+      Mediation for Small Retailers: Acting as a mediator for small retail shop owners to buy small organic goods directly from farmers, supporting both farmers and small-scale retailers.</small>
+  </section>
+  </div>
+  <div class="image2">
+    <style>
+      #changingImage {
+          width: 500px;
+          height: 300px;
+          transition: opacity 1s ease-in-out;
+          opacity: 1;
+      }
+  </style>
+     
+    <img id="changingImage" src="farmerphoto3.jpg" width="500" height="300" alt="Slideshow Image">
+  <section class="mission">
+    <left><h2>Our Mission</h2></left>    
+    <p>We offer a variety of agricultural services including pest control, crop rotation, and precision farming. Our team of experts will work with you to create a custom plan that meets your specific needs.</p>
+    <p>Our mission is to revolutionize agricultural practices and empower rural communities through innovative technology solutions. We strive to provide farmers with the tools and knowledge they need to navigate market dynamics effectively, prevent loss of market demand, and stabilize prices. By offering comprehensive suggestions based on data analysis and real-time weather information, we aim to enable farmers to make informed decisions that optimize their yields and financial returns. Additionally, we are committed to facilitating connections between farmers and intermediaries, streamlining the purchasing process and ensuring fair market opportunities for all stakeholders. Through our efforts, we seek to create a more resilient and sustainable agricultural sector that drives economic growth and prosperity in rural areas.</p>
+  </section>
+  <ln></ln>
+  <ln></ln>
+  <div class="button-container">
+    <button class="button-87" onclick="showMap()">MAP</button>
+    <a href="webindex.html" target="_blank">
+        <button class="button1">weather</button>
+    </a>
+    <a href="sample.html" target="_blank">
+      <button class="button2">shop</button>
+      <a href="chartbot.html" target="_blank">
+        <button class="button1">QuickBot</button>
+      </a>
+      <a href="/plant dieses/Plant-Disease-Recognition-System-main/templates/home.html" class="button-2">Plant Disease Detection</a>
+  </a>
+</div>
+  <section id="photos">
+    <h2>Harvesting Memories: Our Farm in Photos</h2>
+    <section id="tranding">
+      <div class="container">
+        <h3 class="text-center section-subheading">- OUR INDIA-</h3>
+        <h1 class="text-center section-heading">OUR FARMER</h1>
+      </div>
+      <div class="container">
+        <div class="swiper tranding-slider">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide tranding-slide">
+              <div class="tranding-slide-img">
+                <img src="s7.png" alt="Tranding">
+              </div>
+              <div class="tranding-slide-content">
+                <div class="tranding-slide-content-bottom">
+                </div>
+              </div>
+            </div>
+            <div class="swiper-slide tranding-slide">
+              <div class="tranding-slide-img">
+                <img src="s8.png" alt="Tranding">
+              </div>
+              <div class="tranding-slide-content">
+                <div class="tranding-slide-content-bottom">
+                  </div>
+              </div>
+            </div>
+            <div class="swiper-slide tranding-slide">
+              <div class="tranding-slide-img">
+                <img src="s1.png" alt="Tranding">
+              </div>
+              <div class="tranding-slide-content">
+                <div class="tranding-slide-content-bottom">
+                </div>
+              </div>
+            </div>
+            <div class="swiper-slide tranding-slide">
+              <div class="tranding-slide-img">
+                <img src="s2.png" alt="Tranding">
+              </div>
+              <div class="tranding-slide-content">
+                <div class="tranding-slide-content-bottom">
+                </div>
+              </div>
+            </div>
+            <div class="swiper-slide tranding-slide">
+              <div class="tranding-slide-img">
+                <img src="s4.png" alt="Tranding">
+              </div>
+              <div class="tranding-slide-content">
+                <div class="tranding-slide-content-bottom">
+                </div>
+              </div>
+            </div>
+             <div class="swiper-slide tranding-slide">
+              <div class="tranding-slide-img">
+                <img src="s3.png" alt="Tranding">
+              </div>
+              <div class="tranding-slide-content">
+                <div class="tranding-slide-content-bottom">
+                </div>
+              </div>
+            </div>
+            <div class="swiper-slide tranding-slide">
+              <div class="tranding-slide-img">
+                <img src="s5.png" alt="Tranding">
+              </div>
+              <div class="tranding-slide-content">
+                <div class="tranding-slide-content-bottom">
+                </div>
+              </div>
+            </div>
+            <div class="swiper-slide tranding-slide">
+              <div class="tranding-slide-img">
+                <img src="s6.png" alt="Tranding">
+              </div>
+              <div class="tranding-slide-content">
+                <div class="tranding-slide-content-bottom">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tranding-slider-control">
+            <div class="swiper-button-prev slider-arrow">
+              <ion-icon name="arrow-back-outline"></ion-icon>
+            </div>
+            <div class="swiper-button-next slider-arrow">
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </div>
+            <div class="swiper-pagination"></div>
+          </div>
+         </div>
+      </div>
+    </section>   
+  </section>
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <p>Give us a call or Send a message below! We love sharing our passion, so reach out for anything you need!</p>
+    <form>
+      <label for="name">Name:</label><br>
+      <input type="text" id="name" name="name"><br>
+      <label for="email">Email:</label><br>
+      <input type="email" id="email" name="email"><br>
+      <label for="message">Message:</label><br>
+      <textarea id="message" name="message"></textarea><br>
+      <input type="submit" value="Submit" width="20px" >
+    </form>
+    <!-- <section id="namecad">
+      <body>
+        
+        <div class="slide-container swiper">
+            <div class="slide-content">
+                <div class="card-wrapper swiper-wrapper">
+                    <div class="card swiper-slide">
+                        <div class="image-content">
+                            <span class="overlay"></span>
+
+                            <div class="card-image">
+                                <img src="dummyp.png" alt="" class="card-img">
+                            </div>
+                        </div>
+
+                        <div class="card-content">
+                            <h2 class="name">DEVARAJAN K</h2>
+                            <p class="description">As a seasoned software designer, I specialize in crafting intuitive and impactful digital experiences that transcend conventional boundaries. </p>
+
+                            <button class="button">View More</button>
+                        </div>
+                    </div>
+                    <div class="card swiper-slide">
+                        <div class="image-content">
+                            <span class="overlay"></span>
+
+                            <div class="card-image">
+                                <img src="dummyp.png" alt="" class="card-img">
+                            </div>
+                        </div>
+
+                        <div class="card-content">
+                            <h2 class="name">PRAVIKASH R K</h2>
+                            <p class="description">As a seasoned software designer, I specialize in crafting intuitive and impactful digital experiences that transcend conventional boundaries. </p>
+
+                            <button class="button">View More</button>
+                        </div>
+                    </div>
+                    <div class="card swiper-slide">
+                        <div class="image-content">
+                            <span class="overlay"></span>
+
+                            <div class="card-image">
+                                <img src="dummyp.png" alt="" class="card-img">
+                            </div>
+                        </div>
+
+                        <div class="card-content">
+                            <h2 class="name">MAHENDRAKUMAR</h2>
+                            <p class="description">As a seasoned software designer, I specialize in crafting intuitive and impactful digital experiences that transcend conventional boundaries. .</p>
+
+                            <button class="button">View More</button>
+                        </div>
+                    </div>
+                    <div class="card swiper-slide">
+                        <div class="image-content">
+                            <span class="overlay"></span>
+
+                            <div class="card-image">
+                                <img src="dummy-woman-.png" alt="" class="card-img">
+                            </div>
+                        </div>
+
+                        <div class="card-content">
+                            <h2 class="name">Dr.S.MUDHUNADRASHINI</h2>
+                            <h4>GUIDE</h4>
+                            <p class="description">With a wealth of experience and a passion for nurturing talent, I serve as a dedicated mentor committed to empowering individuals to reach their full potential..</p>
+
+                            <button class="button">View More</button>
+                        </div>
+                    </div>
+                    <div class="card swiper-slide">
+                        <div class="image-content">
+                            <span class="overlay"></span>
+
+                            <div class="card-image">
+                                <img src="dummy-woman-.png" alt="" class="card-img">
+                            </div>
+                        </div>
+
+                        <div class="card-content">
+                            <h2 class="name">DR.ROOPA</h2>
+                            <h4>MENTOR</h4>
+                            <p class="description">With a wealth of experience and a passion for nurturing talent, I serve as a dedicated mentor committed to empowering individuals to reach their full potential.</p>
+
+                            <button class="button">View More</button>
+                        </div>
+                    </div>
+                    
+                    
+                </div>
+                
+            </div>
+            
+        </div>
+
+            <div class="swiper-button-next swiper-navBtn"></div>
+            <div class="swiper-button-prev swiper-navBtn"></div>
+            <div class="swiper-pagination"></div>
+        </div> -->
+        <style>
+    /* Bell Icon Container */
+    #notifContainer {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      cursor: pointer;
+      z-index: 9999;
+    }
+
+    /* Bell Icon */
+    #notifBell {
+      font-size: 30px;
+    }
+
+    /* Red Dot Notification */
+    #notifDot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 12px;
+      height: 12px;
+      background: red;
+      border-radius: 50%;
+      display: none;   /* hidden by default */
+    }
+
+    /* Popup Box */
+    #alertPopup {
+      position: fixed;
+      top: 70px;
+      left: 20px;
+      width: 300px;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0px 4px 20px rgba(0,0,0,0.2);
+      padding: 15px;
+      border-radius: 10px;
+      display: none;
+      z-index: 9999;
+    }
+
+    #alertPopup h4 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    #alertPopup p {
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    /* Close Button */
+    #closePopup {
+      float: right;
+      font-size: 22px;
+      cursor: pointer;
+      color: red;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- <h1>AGRILINK</h1> -->
+
+  <!-- Bell with red dot -->
+  <div id="notifContainer">
+    <span id="notifBell">🔔</span>
+    <span id="notifDot"></span>
+  </div>
+
+  <!-- Popup Box -->
+  <div id="alertPopup">
+    <span id="closePopup">&times;</span>
+    <h4>Latest Alert</h4>
+    <p id="alertMessage">Loading...</p>
+  </div>
+
+  <script>
+    let lastSeenAlert = ""; // stores last shown alert text
+    let currentAlert = "";  // stores current DB alert
+
+    async function loadAlert() {
+      const res = await fetch("http://localhost:5000/api/alert");
+      const data = await res.json();
+
+      currentAlert = data.message;
+      document.getElementById("alertMessage").innerText = currentAlert;
+
+      // If alert changed → show red dot
+      if (currentAlert !== lastSeenAlert) {
+        document.getElementById("notifDot").style.display = "block";
+      }
+    }
+
+    // Load alert initially + repeat every 10 sec
+    loadAlert();
+    setInterval(loadAlert, 10000);
+
+    // When bell icon clicked → open popup + remove red dot
+    document.getElementById("notifContainer").addEventListener("click", () => {
+      document.getElementById("alertPopup").style.display = "block";
+      document.getElementById("notifDot").style.display = "none";
+
+      // user now saw this alert
+      lastSeenAlert = currentAlert;
+    });
+
+    // Close popup
+    document.getElementById("closePopup").addEventListener("click", () => {
+      document.getElementById("alertPopup").style.display = "none";
+    });
+  </script>
+        
+    <!-- </body> -->
+
+    <!-- Swiper JS -->
+      <!-- <script src="swiper-bundle.min.js"></script> -->
+
+    <!-- JavaScript -->
+    <!-- <script src="namecad.js"></script> -->
+      
+     
+    </section>
+
+  </section>
+
+  <script src="agrijava.js" >
+  </script> 
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+  <script src="https://unpkg.com/swiper@8/swiper-bundle.min.js"></script>
+  <script src="script1.js"></script>
+  <script src="swiper-bundle.min.js"></script>
+  <script src="namecad.js"></script>
+  
+</body>
+</html>

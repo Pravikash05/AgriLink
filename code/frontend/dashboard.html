@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Farmers Dashboard</title>
+
+<!-- Local Chart.js (to avoid Tracking Prevention blocking CDN) -->
+<script src="chart.js"></script>
+<script src="axios.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #eef3ff;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center;
+        color: #1a237e;
+    }
+
+    .charts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 30px;
+    }
+
+    .chart-card {
+        width: 450px;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+    }
+
+    canvas {
+        margin-top: 10px;
+    }
+</style>
+
+</head>
+<body>
+
+<h1>📊 AGRILINK — Farmers Report Dashboard</h1>
+
+<div class="charts">
+
+    <div class="chart-card">
+        <h3>Farmers Count by District</h3>
+        <canvas id="farmerCountChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Average Profit by District</h3>
+        <canvas id="profitChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Crop Variety Distribution</h3>
+        <canvas id="cropChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Top 5 High Profit Districts</h3>
+        <canvas id="topProfitDistrictChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Top 5 Most Profitable Crop Varieties</h3>
+        <canvas id="profitableCropChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Total Land Area per District</h3>
+        <canvas id="landAreaChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+// ===================== BASE STATS API =====================
+axios.get("http://localhost:5000/stats")
+.then(res => {
+    const data = res.data;
+
+    // Farmers count
+    new Chart(farmerCountChart, {
+        type: "bar",
+        data: {
+            labels: data.farmersByDistrict.map(x => x.district),
+            datasets: [{
+                label: "Farmers",
+                data: data.farmersByDistrict.map(x => x.total_farmers),
+                backgroundColor: "rgba(54, 162, 235, 0.8)"
+            }]
+        }
+    });
+
+    // Profit
+    new Chart(profitChart, {
+        type: "line",
+        data: {
+            labels: data.avgProfitByDistrict.map(x => x.district),
+            datasets: [{
+                label: "Avg Profit (₹)",
+                data: data.avgProfitByDistrict.map(x => x.avg_profit),
+                borderColor: "rgba(255, 99, 132, 0.8)",
+                borderWidth: 3
+            }]
+        }
+    });
+
+    // Crop distribution
+    new Chart(cropChart, {
+        type: "pie",
+        data: {
+            labels: data.cropCount.map(x => x.crop_variety),
+            datasets: [{
+                data: data.cropCount.map(x => x.count)
+            }]
+        }
+    });
+});
+
+// ===================== ADVANCED REPORT API =====================
+axios.get("http://localhost:5000/report")
+.then(res => {
+    const data = res.data;
+
+    // Top Profit Districts
+    new Chart(topProfitDistrictChart, {
+        type: "bar",
+        data: {
+            labels: data.topProfitDistricts.map(x => x.district),
+            datasets: [{
+                label: "Avg Profit (₹)",
+                data: data.topProfitDistricts.map(x => x.avg_profit),
+                backgroundColor: "rgba(255, 159, 64, 0.8)"
+            }]
+        }
+    });
+
+    // Top Crops
+    new Chart(profitableCropChart, {
+        type: "line",
+        data: {
+            labels: data.topCrops.map(x => x.crop_variety),
+            datasets: [{
+                label: "Avg Profit (₹)",
+                data: data.topCrops.map(x => x.avg_profit),
+                borderColor: "rgba(0, 150, 136, 0.9)",
+                borderWidth: 3
+            }]
+        }
+    });
+
+    // Land area
+    new Chart(landAreaChart, {
+        type: "bar",
+        data: {
+            labels: data.landArea.map(x => x.district),
+            datasets: [{
+                label: "Total Land (Acres)",
+                data: data.landArea.map(x => x.total_land),
+                backgroundColor: "rgba(156, 39, 176, 0.8)"
+            }]
+        }
+    });
+});
+</script>
+
+</body>
+</html>

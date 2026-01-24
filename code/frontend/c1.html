@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messaging Page</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="chat-container">
+       
+        <div class="sidebar">
+            <div class="header">
+                <h2>Contacts</h2>
+            </div>
+            <ul class="contact-list">
+                <li class="contact">
+                    <span class="contact-name">John Doe</span>
+                    <span class="last-message">Hey, how's it going?</span>
+                </li>
+                <li class="contact">
+                    <span class="contact-name">Jane Smith</span>
+                    <span class="last-message">Are we meeting today?</span>
+                </li>
+                
+            </ul>
+        </div>
+
+        
+        <div class="chat-area">
+            <div class="chat-header">
+                <span class="chat-title">John Doe</span>
+                <button class="back-btn">Back</button>
+            </div>
+
+            <div class="chat-window" id="chatWindow">
+                
+            </div>
+
+            <div class="message-input">
+                <input type="text" id="messageInput" placeholder="Type a message">
+                <button id="sendMessage">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

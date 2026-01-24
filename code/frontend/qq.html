@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AGRILINK</title>
+    <link rel="stylesheet" type="text/css" href="styles.css">
+</head>
+<body>
+<header>
+    <h1>AGRILINK</h1>
+    <nav>
+        <ul>
+            <li><a href="#mission">Our Mission</a></li>
+            <li><a href="#services">Our Services</a></li>
+            <li><a href="#photos">Harvesting Memories: Our Farm in Photos</a></li>
+            <li><a href="#contact">Contact Us</a></li>
+        </ul>
+    </nav>
+</header>
+<section id="mission">
+    <h2>Our Mission</h2>
+    <p>At AGRILINK, our mission is to provide sustainable agricultural solutions that meet the needs of our clients while ensuring the long-term health of the land. We believe that by working together, we can create a better future for agriculture.</p>
+</section>
+<section id="services">
+    <h2>Our Services</h2>
+    <p>We offer a variety of agricultural services including pest control, crop rotation, and precision farming. Our team of experts will work with you to create a custom plan that meets your specific needs.</p>
+</section>
+<section id="photos">
+    <h2>Harvesting Memories: Our Farm in Photos</h2>
+    <!-- Add image elements here -->
+</section>
+<section id="contact">
+    <h2>Contact Us</h2>
+    <p>Give us a call or Send a message below! We love sharing our passion, so reach out for anything you need!</p>
+    <form>
+        <label for="name">Name:</label><br>
+        <input type="text" id="name" name="name"><br>
+        <label for="email">Email:</label><br>
+        <input type="email" id="email" name="email"><br>
+        <label for="message">Message:</label><br>
+        <textarea id="message" name="message"></textarea><br>
+        <input type="submit" value="Submit">
+    </form>
+</section>
+
+<!-- Login form section -->
+<section id="login">
+    <div class="signin">
+        <div class="content">
+            <h2>Sign In</h2>
+            <div class="form">
+                <div class="inputBox">
+                    <input type="text" id="username" required>
+                    <i>Username</i>
+                </div>
+                <div class="inputBox">
+                    <input type="password" id="password" required>
+                    <i>Password</i>
+                </div>
+                <div class="links">
+                    <a href="#">Forgot Password</a>
+                    <a href="#">Signup</a>
+                </div>
+                <div class="inputBox">
+                    <input type="submit" value="Login" onclick="validateLogin()">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function validateLogin() {
+        var username = document.getElementById('username').value;
+        var password = document.getElementById('password').value;
+
+        // Check if username and password match
+        if (username === 'AGRILINK' && password === 'a@123') {
+            alert('Login successful!');
+            // Redirect the user to another page
+            window.location.href = 'welcome.html';
+        } else {
+            alert('Incorrect username or password. Please try again.');
+        }
+    }
+</script>
+
+</body>
+</html>
