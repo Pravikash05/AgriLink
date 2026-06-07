@@ -78,9 +78,9 @@ The platform follows a modular architecture:
 ---
 
 ## 👨‍💻 Team
-- Mahendra Kumar M  
-- Pravikash R K  
-- Devarajan K  
+- Pravikash R K  (developer,MasterMind)
+- Devarajan K  (developer,datebase-manager)
+- Mahendra Kumar M (developer,didisease management in py)
 - Guide: Ms. Midhunadharshini G  
 
 ---
